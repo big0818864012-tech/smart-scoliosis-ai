@@ -3,15 +3,16 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Smart Scoliosis AI V1.3</title>
+<title>Smart Scoliosis AI V1.4</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#edf5f4;color:#183d3a;font:16px system-ui,sans-serif}main{max-width:820px;margin:auto;padding:12px}header,section{background:#fff;border-radius:16px;padding:16px;margin-bottom:12px}header{background:#0f766e;color:#fff}h1{font-size:25px;margin:0}h2{font-size:19px;margin:0 0 12px}p{margin:8px 0;line-height:1.55}small{display:block;line-height:1.6;color:#49635f}button,select,input{font:inherit;border:1px solid #b9d6d2;border-radius:9px;padding:10px;min-width:0}button{background:#0f766e;color:#fff;cursor:pointer;border:0}button.secondary{background:#e3f1ef;color:#0f5e57}button:disabled{opacity:.45;cursor:default}.row{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0;align-items:center}.row button,.row select{flex:1 1 120px}.grid{display:grid;grid-template-columns:1fr 1fr;gap:9px}.metric{padding:11px;background:#edf7f5;border-radius:10px}.metric b{display:block;font-size:24px;color:#0f766e}.preview{position:relative;background:#172b2b;border-radius:12px;overflow:hidden;min-height:100px}.preview video{display:block;width:100%;max-height:58vh;object-fit:contain}.preview canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;pointer-events:none}.shot{border:1px solid #cfe3df;border-radius:12px;padding:12px;margin-top:10px}.shot canvas{width:100%;height:auto;display:block;background:#172b2b;border-radius:6px;touch-action:none}.shot label{display:block;margin:8px 0}.shot button{font-size:14px}label.field{display:block;font-weight:600}label.field select,label.field input{width:100%;display:block;margin-top:5px;font-weight:400}input[type=checkbox]{accent-color:#0f766e;vertical-align:middle}#status{padding:10px;background:#e0f2ef;border-radius:8px}#bendNote{background:#eef6ff;padding:12px;border-radius:8px}[hidden]{display:none!important}@media(max-width:420px){main{padding:8px}section{padding:12px}.grid.fields{grid-template-columns:1fr}}
-</style>
+#historyList{overflow:auto;max-height:320px}table{border-collapse:collapse;width:100%;font-size:14px}th,td{padding:8px;border-bottom:1px solid #dcebe8;text-align:left;white-space:nowrap}th{background:#e0f2ef}textarea{width:100%;font:13px monospace;border:1px solid #b9d6d2;border-radius:9px;padding:8px}#compareResult{overflow:auto}.notice{background:#fff7e6;padding:10px;border-radius:8px}</style>
 </head>
 <body><main>
-<header><h1>Smart Scoliosis AI V1.3</h1><p>Standing Posture &amp; Forward Bend Assessment</p>งานกายภาพบำบัด โรงพยาบาลลับแล</header>
+<header><h1>Smart Scoliosis AI V1.4</h1><p>Standing Posture &amp; Forward Bend Assessment</p>งานกายภาพบำบัด โรงพยาบาลลับแล</header>
 <section>
 <h2>1. จับภาพประเมิน</h2>
+<label class="field">รหัสทดสอบ (สมมติเท่านั้น)<input id="demoId" placeholder="DEMO-001" maxlength="20" autocomplete="off"></label><small>ใช้รูปแบบ DEMO-001 ไม่กรอก HN ชื่อ หรือข้อมูลระบุตัวบุคคล</small>
 <label><input id="consent" type="checkbox"> อาสาสมัครผู้ใหญ่ยินยอมให้จับภาพและบันทึกในเครื่อง</label>
 <small>ใช้สำหรับทดสอบต้นแบบเท่านั้น สวมเสื้อผ้าตามปกติ ไม่ใช้ข้อมูลผู้ป่วยจริง ภาพสดอาจเห็นใบหน้า</small>
 <div class="row"><select id="view" aria-label="ท่าประเมิน"><option>ด้านหน้า</option><option>ด้านหลัง</option><option>ท่าก้ม</option></select><select id="camera" aria-label="กล้อง"><option value="environment">กล้องหลัง</option><option value="user">กล้องหน้า</option></select></div>
@@ -31,7 +32,15 @@
 </div><small>กรอกเฉพาะขนาดมุมที่อ่านจาก Scoliometer จริง (ไม่รวมทิศทาง) หากไม่ได้วัดให้เว้นว่าง ระบบไม่ประเมิน ATR อัตโนมัติ</small>
 </section>
 <section><h2>4. รายงาน A4 แนวตั้ง</h2><p>รวมภาพและผลทั้งสามท่าในไฟล์เดียว</p><div class="row"><button id="save" disabled>บันทึก JPG</button></div><p id="exportStatus" role="status"></p><small>ภาพประมวลผลในเบราว์เซอร์ ไม่ส่งขึ้น GitHub และไม่เก็บในฐานข้อมูล การปิดใบหน้าไม่รับประกันการไม่ระบุตัวบุคคล เก็บไฟล์เฉพาะในอุปกรณ์ที่ได้รับอนุญาต</small></section>
-<section><small>ต้นแบบยังไม่ผ่านการตรวจสอบความแม่นยำทางคลินิก ค่าท่ายืนเป็นค่าประมาณ 2 มิติ ไม่ใช่ Cobb angle หรือระยะทางจริง เส้นชมพูคือแนวอ้างอิงที่ผู้ประเมินกำหนด ไม่ใช่แนวกระดูกสันหลังจริง ไม่มีผลสรุปวินิจฉัยหรือระดับความรุนแรง</small></section>
+<section><h2>5. ประวัติและเปรียบเทียบก่อน–หลัง</h2>
+<div class="row"><button id="saveRecord" disabled>บันทึกผลในเครื่อง</button><button id="copyRecord" class="secondary">เตรียมข้อมูลลง Google Sheets</button></div>
+<p id="historyStatus" role="status"></p><small>บันทึกเฉพาะรหัสสมมติ วันที่ ตัวเลข และผลสังเกต ไม่บันทึกภาพลงประวัติ ข้อมูลเก็บในเบราว์เซอร์นี้เท่านั้น</small>
+<label class="field">ค้นหาประวัติรหัสทดสอบ<input id="filterCode" placeholder="DEMO-001" maxlength="20"></label>
+<div id="historyList"></div>
+<h3>เปรียบเทียบครั้งแรกกับครั้งล่าสุด</h3><div id="compareResult"></div><small>แสดงค่าตัวเลขและผลต่างเท่านั้น ไม่แปลผลว่าดีขึ้นหรือแย่ลง ไม่ใช่ผลวินิจฉัย ควรใช้เงื่อนไขการถ่ายภาพเดียวกัน</small>
+<div id="transferBox" hidden><label class="field">ข้อมูลสำหรับนำเข้า Google Sheets<textarea id="transferText" rows="5" readonly></textarea></label><div class="row"><button id="copyJSON">คัดลอกข้อมูล</button></div><small>เปิด Google Sheet ส่วนตัวบนคอมพิวเตอร์ เลือกเมนู Smart Scoliosis → นำเข้าข้อมูล แล้ววางข้อมูลนี้ ไม่ต้องเปิด Web App สาธารณะ</small></div>
+<div class="row"><button id="clearHistory" class="secondary">ลบประวัติทดสอบในเบราว์เซอร์</button></div>
+</section><section><small>ต้นแบบยังไม่ผ่านการตรวจสอบความแม่นยำทางคลินิก ค่าท่ายืนเป็นค่าประมาณ 2 มิติ ไม่ใช่ Cobb angle หรือระยะทางจริง เส้นชมพูคือแนวอ้างอิงที่ผู้ประเมินกำหนด ไม่ใช่แนวกระดูกสันหลังจริง ไม่มีผลสรุปวินิจฉัยหรือระดับความรุนแรง</small></section>
 </main>
 <script src="https://cdn.jsdelivr.net/npm/@mediapipe/pose@0.5.1675469404/pose.js" crossorigin="anonymous" async></script>
 <script>
@@ -41,7 +50,7 @@ const shots={}; let stream=null,pose=null,latest=null,session=0,modeEpoch=0,acti
 const status=x=>$('status').textContent=x;
 function clear(){latest=null;ctx.clearRect(0,0,c.width,c.height);for(const id of ['s','h','t','d'])$(id).textContent='—';updateCapture();}
 function updateCapture(){$('capture').disabled=!$('consent').checked||!stream||v.readyState<2||($('view').value!=='ท่าก้ม'&&!latest);}
-function updateExport(){const count=keys.filter(k=>shots[k]).length;$('progress').textContent=count+'/3 ภาพ • ยืนยันปิดใบหน้า '+keys.filter(k=>shots[k]?.confirmed).length+'/3';$('save').disabled=!$('consent').checked||!keys.every(k=>shots[k]?.confirmed);}
+function updateExport(){const count=keys.filter(k=>shots[k]).length;$('progress').textContent=count+'/3 ภาพ • ยืนยันปิดใบหน้า '+keys.filter(k=>shots[k]?.confirmed).length+'/3';$('save').disabled=!$('consent').checked||!keys.every(k=>shots[k]?.confirmed);$('saveRecord').disabled=$('save').disabled;}
 function stop(){session++;active=false;pending=false;cancelAnimationFrame(frameRequest);if(stream)stream.getTracks().forEach(t=>t.stop());stream=null;v.srcObject=null;const old=pose;pose=null;if(old)Promise.resolve().then(()=>old.close()).catch(()=>{});clear();$('start').disabled=!$('consent').checked;status('ปิดกล้องแล้ว');}
 function mid(a,b){return{x:(a.x+b.x)/2,y:(a.y+b.y)/2};}
 function line(g,a,b,col){g.strokeStyle=col;g.lineWidth=3;g.beginPath();g.moveTo(a.x,a.y);g.lineTo(b.x,b.y);g.stroke();}
@@ -75,14 +84,14 @@ const lab=document.createElement('label'),ck=document.createElement('input');ck.
 let start=null;const cv=i.canvas;cv.onpointerdown=e=>{start=point(cv,e);cv.setPointerCapture(e.pointerId);};cv.onpointercancel=()=>{start=null;renderShot(i);};cv.onpointermove=e=>{if(!start||i.tool!=='mask')return;const p=point(cv,e);renderShot(i);const g=cv.getContext('2d');g.fillStyle='#162b2b';g.fillRect(Math.min(p.x,start.x),Math.min(p.y,start.y),Math.abs(p.x-start.x),Math.abs(p.y-start.y));};cv.onpointerup=e=>{if(!start)return;const p=point(cv,e);if(i.tool==='mask'){const w=Math.abs(p.x-start.x),h=Math.abs(p.y-start.y);if(w>3&&h>3){i.masks.push({x:Math.min(p.x,start.x),y:Math.min(p.y,start.y),w,h});i.confirmed=false;ck.checked=false;updateExport();}}else if(!i.points.length||p.y>i.points[i.points.length-1].y){i.points.push(p);}start=null;renderShot(i);};root.append(card);renderShot(i);}updateExport();}
 $('capture').onclick=()=>{if(!$('consent').checked||!stream||v.readyState<2)return;const key=$('view').value,bend=key==='ท่าก้ม';let base=document.createElement('canvas'),metrics=null;
 if(bend){base.width=v.videoWidth;base.height=v.videoHeight;if(!base.width||!base.height)return;base.getContext('2d').drawImage(v,0,0);}else{const f=latest;if(!f||f.view!==key||f.epoch!==modeEpoch)return;const w=f.image.width,h=f.image.height,top=Math.max(0,Math.floor(Math.min(f.a.y,f.b.y)-h*.025));base.width=w;base.height=Math.min(h-top,Math.ceil(Math.max(f.e.y,f.f.y)-top+h*.06));if(base.height<=0)return;const g=base.getContext('2d');g.drawImage(f.image,0,top,w,base.height,0,0,w,base.height);g.fillStyle='#162b2b';g.fillRect(0,0,w,Math.max(0,Math.min(f.a.y,f.b.y)-top));metrics=f.metrics.slice();}
-const cv=document.createElement('canvas');cv.width=base.width;cv.height=base.height;shots[key]={base,canvas:cv,metrics,points:[],masks:[],tool:'mask',confirmed:false,time:new Date().toLocaleString('th-TH')};refresh();status('จับภาพ '+key+' แล้ว • ตรวจสอบการปิดบังใบหน้าด้านล่าง');};
-function erase(){for(const k of keys)delete shots[k];for(const id of ['rib','lumbar','atrT','atrL'])$(id).value='';$('exportStatus').textContent='';refresh();}
+const cv=document.createElement('canvas');cv.width=base.width;cv.height=base.height;recordId=null;shots[key]={base,canvas:cv,metrics,points:[],masks:[],tool:'mask',confirmed:false,time:new Date().toLocaleString('th-TH')};refresh();status('จับภาพ '+key+' แล้ว • ตรวจสอบการปิดบังใบหน้าด้านล่าง');};
+function erase(){recordId=null;$('demoId').value='';for(const k of keys)delete shots[k];for(const id of ['rib','lumbar','atrT','atrL'])$(id).value='';$('exportStatus').textContent='';refresh();}
 $('erase').onclick=erase;$('consent').onchange=()=>{if(!$('consent').checked){stop();erase();}else{$('start').disabled=false;status('พร้อมเปิดกล้อง');}updateCapture();updateExport();};
 function atr(id){const el=$(id);if(el.validity.badInput||!el.validity.valid)throw Error('ตรวจสอบค่า ATR ให้เป็นตัวเลข 0–90° (ทศนิยม 1 ตำแหน่ง)');if(el.value.trim()==='')return 'ยังไม่วัด';const n=Number(el.value);return n.toFixed(1)+'°';}
 $('save').onclick=()=>{if(!$('consent').checked||!keys.every(k=>shots[k]?.confirmed))return;let t,l;try{t=atr('atrT');l=atr('atrL');}catch(e){$('exportStatus').textContent=e.message;return;}
 const out=document.createElement('canvas');out.width=1240;out.height=1754;const g=out.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,1240,1754);
 function txt(s,x,y,size=24,col='#183d3a',bold=false,max){g.fillStyle=col;g.font=(bold?'bold ':'')+size+'px system-ui,sans-serif';if(max)g.fillText(s,x,y,max);else g.fillText(s,x,y);}
-g.fillStyle='#0f766e';g.fillRect(0,0,1240,145);txt('Smart Scoliosis AI V1.3',40,58,42,'#fff',true);txt('งานกายภาพบำบัด โรงพยาบาลลับแล',40,110,30,'#fff');txt('รายงานทดสอบต้นแบบ • '+new Date().toLocaleDateString('th-TH'),40,185,26);
+g.fillStyle='#0f766e';g.fillRect(0,0,1240,145);txt('Smart Scoliosis AI V1.4',40,58,42,'#fff',true);txt('งานกายภาพบำบัด โรงพยาบาลลับแล',40,110,30,'#fff');txt('รายงานทดสอบต้นแบบ • '+new Date().toLocaleDateString('th-TH')+(demoCode()?' • '+demoCode():''),40,185,26);
 keys.forEach((key,j)=>{const i=shots[key],x=40+j*390;g.fillStyle='#edf7f5';g.fillRect(x,210,380,710);txt(key,x+12,253,30,'#0f766e',true);txt(i.time,x+12,285,20,'#49635f',false,350);renderShot(i);const k=Math.min(356/i.canvas.width,610/i.canvas.height),ww=i.canvas.width*k,hh=i.canvas.height*k;g.drawImage(i.canvas,x+(380-ww)/2,300+(610-hh)/2,ww,hh);});
 txt('ท่ายืน • Standing posture',40,968,32,'#0f766e',true);g.fillStyle='#e0f2ef';g.fillRect(40,990,1160,50);txt('รายการประเมิน',58,1024,25,'#183d3a',true);txt('ด้านหน้า',690,1024,25,'#183d3a',true);txt('ด้านหลัง',980,1024,25,'#183d3a',true);
 ['มุมแนวไหล่','มุมแนวสะโพก','มุมแนวลำตัว','การเยื้อง (% ความกว้างภาพ)'].forEach((name,j)=>{const y=1040+j*52;g.fillStyle=j%2?'#f4f8f7':'#fff';g.fillRect(40,y,1160,52);txt(name,58,y+35,26);txt(shots[keys[0]].metrics[j],690,y+35,28,'#0f766e',true);txt(shots[keys[1]].metrics[j],980,y+35,28,'#0f766e',true);});
@@ -94,7 +103,26 @@ txt('เหลือง: ไหล่  ฟ้า: สะโพก  เขีย�
 txt('เส้นชมพูไม่ใช่แนวกระดูกสันหลังจริง • ค่าท่ายืนเป็นค่าประมาณจากภาพ 2 มิติ',40,1580,25);
 txt('ไม่ใช่ Cobb angle หรือการวินิจฉัย • ยังไม่ผ่านการตรวจสอบทางคลินิก',40,1626,25);
 txt('ภาพอาจยังระบุตัวบุคคลได้ กรุณาเก็บรักษาอย่างเหมาะสม',40,1672,24);
-const a=document.createElement('a');a.download='Smart-Scoliosis-V1.3-'+Date.now()+'.jpg';a.href=out.toDataURL('image/jpeg',.94);a.click();$('exportStatus').textContent='สร้างไฟล์ JPG แล้ว โปรดตรวจสอบไฟล์ดาวน์โหลด';};
-updateExport();
+const a=document.createElement('a');a.download='Smart-Scoliosis-V1.4-'+Date.now()+'.jpg';a.href=out.toDataURL('image/jpeg',.94);a.click();$('exportStatus').textContent='สร้างไฟล์ JPG แล้ว โปรดตรวจสอบไฟล์ดาวน์โหลด';};
+const STORAGE='smart-scoliosis-demo-v14';
+let records=[],recordId=null;
+const metricNames=['ไหล่ (°)','สะโพก (°)','ลำตัว (°)','เยื้อง (% กว้างภาพ)'];
+const obs=['','ไม่พบจากการสังเกต','สังเกตด้านซ้าย','สังเกตด้านขวา','สังเกตทั้งสองด้าน','ประเมินไม่ได้'];
+function demoCode(){const x=$('demoId').value.trim().toUpperCase();return /^DEMO-[0-9]{3,12}$/.test(x)?x:null;}
+function validRecord(r){return r&&/^DEMO-[0-9]{3,12}$/.test(r.code)&&typeof r.id==='string'&&/^[a-f0-9-]{36}$/.test(r.id)&&typeof r.date==='string'&&Number.isFinite(Date.parse(r.date))&&[r.front,r.back].every(a=>Array.isArray(a)&&a.length===4&&a.every((n,j)=>typeof n==='number'&&Number.isFinite(n)&&n>=0&&n<=(j===3?100:90)))&&obs.includes(r.rib)&&obs.includes(r.lumbar)&&[r.atrT,r.atrL].every(n=>n===null||(typeof n==='number'&&Number.isFinite(n)&&n>=0&&n<=90));}
+function loadRecords(){try{const a=JSON.parse(localStorage.getItem(STORAGE)||'[]');records=Array.isArray(a)?a.filter(validRecord):[];}catch(e){records=[];$('historyStatus').textContent='อ่านประวัติในเครื่องไม่ได้';}}
+function storeRecords(a){try{localStorage.setItem(STORAGE,JSON.stringify(a));records=a;return true;}catch(e){$('historyStatus').textContent='บันทึกในเบราว์เซอร์ไม่สำเร็จ: '+e.message;return false;}}
+function nullableAtr(id){const s=atr(id);return s==='ยังไม่วัด'?null:parseFloat(s);}
+function makeRecord(){const code=demoCode();if(!code)throw Error('กรุณากรอกรหัสสมมติ เช่น DEMO-001');if(!$('consent').checked||!keys.every(k=>shots[k]?.confirmed))throw Error('ต้องจับภาพและยืนยันครบ 3 ท่า');const r={id:recordId||crypto.randomUUID(),code,date:new Date().toISOString(),front:shots[keys[0]].metrics.map(parseFloat),back:shots[keys[1]].metrics.map(parseFloat),rib:$('rib').value,lumbar:$('lumbar').value,atrT:nullableAtr('atrT'),atrL:nullableAtr('atrL')};if(!validRecord(r))throw Error('ข้อมูลไม่ถูกต้อง');return r;}
+function tableInto(root,heads,rows){root.replaceChildren();const t=document.createElement('table');for(const [i,a] of [heads,...rows].entries()){const tr=document.createElement('tr');for(const b of a){const cell=document.createElement(i===0?'th':'td');cell.textContent=b===null?'—':String(b);tr.append(cell);}t.append(tr);}root.append(t);}
+function filtered(){const v=$('filterCode').value.trim().toUpperCase();return records.filter(r=>!v||r.code===v).sort((a,b)=>a.date.localeCompare(b.date));}
+function fmt(n){return n===null?'—':Number(n).toFixed(1);}
+function renderHistory(){const a=filtered();tableInto($('historyList'),['รหัส','วัน/เวลา','ไหล่หน้า°','ไหล่หลัง°','ATR ทรวงอก°','ATR เอว°'],a.slice().reverse().map(r=>[r.code,new Date(r.date).toLocaleString('th-TH'),fmt(r.front[0]),fmt(r.back[0]),fmt(r.atrT),fmt(r.atrL)]));const root=$('compareResult');root.replaceChildren();if(!a.length||!$('filterCode').value.trim()||a.length<2){root.textContent='กรอกรหัสที่มีประวัติอย่างน้อย 2 ครั้ง';return;}const first=a[0],last=a[a.length-1],rows=[];for(const k of ['front','back'])for(let j=0;j<4;j++){const x=first[k][j],y=last[k][j];rows.push([(k==='front'?'หน้า ':'หลัง ')+metricNames[j],fmt(x),fmt(y),fmt(y-x)]);}for(const [k,n] of [['atrT','Thoracic ATR (°)'],['atrL','Lumbar ATR (°)']]){const x=first[k],y=last[k];rows.push([n,fmt(x),fmt(y),x===null||y===null?'—':fmt(y-x)]);}tableInto(root,['รายการ','ครั้งแรก','ล่าสุด','ผลต่าง'],rows);}
+$('saveRecord').onclick=()=>{try{const r=makeRecord();if(records.some(x=>x.id===r.id))throw Error('ผลรอบนี้บันทึกแล้ว หากต้องการบันทึกใหม่ให้กดลบภาพและเริ่มใหม่');if(!storeRecords([...records,r]))return;recordId=r.id;$('filterCode').value=r.code;renderHistory();$('historyStatus').textContent='บันทึกผลในเครื่องสำเร็จ';}catch(e){$('historyStatus').textContent=e.message;}};
+$('filterCode').oninput=()=>{$('transferBox').hidden=true;$('transferText').value='';renderHistory();};
+$('copyRecord').onclick=()=>{const a=filtered();if(!a.length){$('historyStatus').textContent='ยังไม่มีผลที่บันทึกไว้';return;}$('transferText').value=JSON.stringify({schema:'smart-scoliosis-v14-demo',records:a});$('transferBox').hidden=false;$('historyStatus').textContent='เตรียมข้อมูล '+a.length+' รายการ (ไม่มีภาพ)';};
+$('copyJSON').onclick=async()=>{try{await navigator.clipboard.writeText($('transferText').value);$('historyStatus').textContent='คัดลอกแล้ว ให้วางในเมนูนำเข้าข้อมูลของ Google Sheet';}catch(e){$('transferText').focus();$('transferText').select();$('historyStatus').textContent='กรุณาคัดลอกข้อความจากช่องด้านล่างด้วยตนเอง';}};
+$('clearHistory').onclick=()=>{if(!confirm('ลบประวัติสมมติทั้งหมดในเบราว์เซอร์นี้หรือไม่? ไม่ลบข้อมูลที่นำเข้า Google Sheet แล้ว'))return;if(storeRecords([])){$('transferText').value='';$('transferBox').hidden=true;renderHistory();$('historyStatus').textContent='ลบประวัติในเครื่องแล้ว';}};
+loadRecords();renderHistory();updateExport();
 </script>
 </body></html>
